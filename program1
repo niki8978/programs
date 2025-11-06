@@ -1,0 +1,170 @@
+using System;
+using System.Collections.Generic;
+
+public class Product
+{
+    public string Name { get; set; }
+    public int Quantity { get; set; }
+    public double Price { get; set; } // цена без ДДС
+
+    public Product(string name, int quantity, double price)
+    {
+        Name = name;
+        Quantity = quantity;
+        Price = price;
+    }
+}
+
+public class InventorySystem
+{
+    private const double VAT_RATE = 0.20; // 20% ДДС
+    private static List<Product> products = new List<Product>();
+
+    public static void Main()
+    {
+        while (true)
+        {
+            Console.WriteLine("\n=== СКЛАДОВА СИСТЕМА ===");
+            Console.WriteLine("1. Добавяне на нов продукт");
+            Console.WriteLine("2. Продажба");
+            Console.WriteLine("3. Доставка");
+            Console.WriteLine("4. Отчет");
+            Console.WriteLine("5. Изход");
+            Console.Write("Избери опция: ");
+
+#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
+            string choice = Console.ReadLine();
+#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
+            Console.WriteLine();
+
+            switch (choice)
+            {
+                case "1": AddProduct(); break;
+                case "2": SellProduct(); break;
+                case "3": DeliverProduct(); break;
+                case "4": ShowReport(); break;
+                case "5": return;
+                default: Console.WriteLine("Невалидна опция."); break;
+            }
+        }
+    }
+
+    // ---------------------------------------------
+    // Добавяне на продукт
+    // ---------------------------------------------
+    public static void AddProduct()
+    {
+        Console.Write("Име на продукта: ");
+#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
+        string name = Console.ReadLine();
+#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
+
+        Console.Write("Количество: ");
+        int qty = int.Parse(Console.ReadLine());
+
+        Console.Write("Цена без ДДС: ");
+        double price = double.Parse(Console.ReadLine());
+
+        products.Add(new Product(name, qty, price));
+
+        Console.WriteLine("✅ Продуктът е добавен успешно!");
+    }
+
+    // ---------------------------------------------
+    // Продажба
+    // ---------------------------------------------
+    public static void SellProduct()
+    {
+        if (products.Count == 0)
+        {
+            Console.WriteLine("Няма налични продукти.");
+            return;
+        }
+
+        Console.WriteLine("Налични продукти:");
+        for (int i = 0; i < products.Count; i++)
+            Console.WriteLine($"{i + 1}. {products[i].Name} ({products[i].Quantity} бр)");
+
+        Console.Write("Избери продукт: ");
+        int index = int.Parse(Console.ReadLine()) - 1;
+
+        if (index < 0 || index >= products.Count)
+        {
+            Console.WriteLine("Грешен избор.");
+            return;
+        }
+
+        var product = products[index];
+
+        Console.Write("Продадено количество: ");
+        int qty = int.Parse(Console.ReadLine());
+
+        if (qty > product.Quantity)
+        {
+            Console.WriteLine("❌ Няма достатъчна наличност!");
+            return;
+        }
+
+        product.Quantity -= qty;
+
+        double amount = qty * product.Price;
+        double vat = amount * VAT_RATE;
+        double total = amount + vat;
+
+        Console.WriteLine($"\n=== ФАКТУРА ===");
+        Console.WriteLine($"Артикул: {product.Name}");
+        Console.WriteLine($"Количество: {qty}");
+        Console.WriteLine($"Цена без ДДС: {amount:F2} лв.");
+        Console.WriteLine($"ДДС (20%): {vat:F2} лв.");
+        Console.WriteLine($"Крайна цена: {total:F2} лв.");
+    }
+
+    // ---------------------------------------------
+    // Доставка
+    // ---------------------------------------------
+    public static void DeliverProduct()
+    {
+        if (products.Count == 0)
+        {
+            Console.WriteLine("Няма продукти за доставка.");
+            return;
+        }
+
+        Console.WriteLine("Избери продукт за доставка:");
+        for (int i = 0; i < products.Count; i++)
+            Console.WriteLine($"{i + 1}. {products[i].Name}");
+
+        int index = int.Parse(Console.ReadLine()) - 1;
+
+        if (index < 0 || index >= products.Count)
+        {
+            Console.WriteLine("Грешен избор.");
+            return;
+        }
+
+        Console.Write("Количество за доставка: ");
+        int qty = int.Parse(Console.ReadLine());
+
+        products[index].Quantity += qty;
+
+        Console.WriteLine("✅ Доставката е добавена!");
+    }
+
+    // ---------------------------------------------
+    // Отчет
+    // ---------------------------------------------
+    public static void ShowReport()
+    {
+        Console.WriteLine("=== ОТЧЕТ НАЛИЧНОСТ ===");
+        if (products.Count == 0)
+        {
+            Console.WriteLine("Няма въведени продукти.");
+            return;
+        }
+
+        foreach (var p in products)
+        {
+            Console.WriteLine($"{p.Name} – {p.Quantity} бр. – {p.Price:F2} лв. без ДДС");
+        }
+    }
+}
